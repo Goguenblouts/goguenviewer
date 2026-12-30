@@ -7,46 +7,64 @@ on:
   workflow_dispatch:
 
 jobs:
-  publish-tauri:
+  build-windows:
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: ""
-          - platform: ubuntu-22.04
-            args: ""
-          - platform: macos-latest
-            args: ""
-
-    runs-on: ${{ matrix.platform }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Instalar dependências do Linux
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libxdo-dev
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Instalar Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Compilar e gerar instaladores
+      - name: Compilar e gerar instaladores Windows
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v1.0.0
           releaseName: "GOGUENVIEWER v1.0.0"
-          releaseBody: "Instaladores nativos gerados automaticamente."
+          releaseBody: "Instaladores Windows e Android gerados automaticamente."
           releaseDraft: false
           prerelease: false
-          args: ${{ matrix.args }}
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Rust (alvos Android)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Instalar Tauri CLI e gerar APK
+        run: |
+          npm install -g @tauri-apps/cli
+          tauri android init --ci || true
+          tauri android build --debug
+
+      - name: Salvar APK nos Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOGUENVIEWER-Android-APK
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
