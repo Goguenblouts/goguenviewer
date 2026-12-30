@@ -1,35 +1,39 @@
 const WebSocket = require("ws");
-
-const PORT = process.env.PORT || 8080;
-const wss = new WebSocket.Server({ port: PORT });
-const peers = new Map();
+const port = process.env.PORT || 3000;
+const wss = new WebSocket.Server({ port });
+const clients = new Map();
 
 wss.on("connection", (ws) => {
-  let registeredId = null;
+  let myId = null;
 
   ws.on("message", (raw) => {
+    let msg;
     try {
-      const msg = JSON.parse(raw.toString());
-      if (msg.type === "register" && msg.id) {
-        registeredId = msg.id;
-        peers.set(registeredId, ws);
-        ws.send(JSON.stringify({ type: "registered", id: registeredId }));
-        return;
+      msg = JSON.parse(raw.toString());
+    } catch {
+      return;
+    }
+
+    if (msg.type === "register" && msg.id) {
+      myId = msg.id.toUpperCase();
+      clients.set(myId, ws);
+      return;
+    }
+
+    if (msg.to) {
+      const target = clients.get(msg.to.toUpperCase());
+      if (target && target.readyState === WebSocket.OPEN) {
+        if (!msg.from && myId) msg.from = myId;
+        target.send(JSON.stringify(msg));
       }
-      if (msg.to && peers.has(msg.to)) {
-        const target = peers.get(msg.to);
-        if (target.readyState === WebSocket.OPEN) {
-          target.send(JSON.stringify({ ...msg, from: registeredId }));
-        }
-      }
-    } catch (err) {
-      console.error("Erro ao processar mensagem:", err.message);
     }
   });
 
   ws.on("close", () => {
-    if (registeredId) peers.delete(registeredId);
+    if (myId && clients.get(myId) === ws) {
+      clients.delete(myId);
+    }
   });
 });
 
-console.log(`GOGUENVIEWER Signaling Server rodando na porta ${PORT}`);
+console.log(`GOGUENVIEWER Signaling Server rodando na porta ${port}`);

@@ -17,7 +17,6 @@ fn capture_screen_frame() -> Result<(String, u32, u32), String> {
     use image::codecs::jpeg::JpegEncoder;
     use image::imageops::FilterType;
     use image::DynamicImage;
-    use std::io::Cursor;
     use xcap::Monitor;
 
     let monitors = Monitor::all().map_err(|e| e.to_string())?;

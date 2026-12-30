@@ -137,7 +137,7 @@
       <div class="device-mini">
         <strong id="sidebarAlias">Meu Dispositivo</strong>
         <span id="sidebarId">--</span>
-        <span style="display:block; margin-top:4px; font-size:11px;" id="sidebarVersion">v1.0.1</span>
+        <span style="display:block; margin-top:4px; font-size:11px;" id="sidebarVersion">v1.0.2</span>
       </div>
     </div>
   </aside>
@@ -209,7 +209,7 @@
           <div class="label">Atualizações</div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
             <div style="font-size:13px; color:var(--muted);">
-              Versão instalada: <strong style="color:var(--primary-dark);" id="currentVersionLabel">v1.0.1</strong>
+              Versão instalada: <strong style="color:var(--primary-dark);" id="currentVersionLabel">v1.0.2</strong>
               <span id="updateStatusText" style="display:block; margin-top:4px;">Pronto para verificar novas versões no GitHub.</span>
             </div>
             <button class="btn-outline" onclick="verificarAtualizacao(true)">Verificar atualizações</button>
@@ -238,7 +238,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const APP_VERSION = "v1.0.1";
+    const APP_VERSION = "v1.0.2";
     const GITHUB_REPO = "Goguenblouts/goguenviewer";
     const SERVER_URL = "wss://goguenviewer-server.onrender.com";
 
@@ -274,7 +274,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function copiarMeuId() {
@@ -386,7 +386,6 @@
           let msg;
           try { msg = JSON.parse(ev.data); } catch { return; }
 
-          // Pedido de conexão recebido (padrão AnyDesk)
           if (msg.type === "connect_request") {
             const aceitar = confirm(`O dispositivo ${msg.from} quer controlar esta máquina. Aceitar?`);
             if (!aceitar) {
@@ -397,23 +396,14 @@
             enviarWs({ type: "connect_accept", to: remotePeerId, from: MY_ID });
             toast(`Sessão iniciada com ${remotePeerId}`);
             iniciarEnvioTela();
-          }
-
-          // Conexão aceita pelo host
-          else if (msg.type === "connect_accept") {
+          } else if (msg.type === "connect_accept") {
             remotePeerId = msg.from;
             document.getElementById("sessionStatusText").textContent = "Conectado";
             toast("Conectado! Carregando tela...");
-          }
-
-          // Conexão recusada
-          else if (msg.type === "connect_reject") {
+          } else if (msg.type === "connect_reject") {
             encerrarSessao();
             toast("O dispositivo remoto recusou a conexão.");
-          }
-
-          // Recebe frame JPEG da tela remota
-          else if (msg.type === "screen_frame" && msg.data) {
+          } else if (msg.type === "screen_frame" && msg.data) {
             remoteOrigW = msg.w || 1920;
             remoteOrigH = msg.h || 1080;
             const img = new Image();
@@ -426,17 +416,15 @@
               document.getElementById("sessionStatusText").textContent = "Ao vivo";
             };
             img.src = "data:image/jpeg;base64," + msg.data;
-          }
-
-          // Recebe comando de mouse/teclado do controlador e executa no Windows via enigo
-          else if (msg.type === "input_event" && msg.event) {
-            try {
-              await window.__TAURI__?.core?.invoke("inject_input", { event: msg.event });
-            } catch {}
-          }
-
-          // Fim de sessão
-          else if (msg.type === "session_end") {
+          } else if (msg.type === "input_event" && msg.event) {
+            if (window.__TAURI__?.core?.invoke) {
+              try {
+                await window.__TAURI__.core.invoke("inject_input", { event: msg.event });
+              } catch (err) {
+                console.error("inject_input erro:", err);
+              }
+            }
+          } else if (msg.type === "session_end") {
             pararEnvioTela();
             document.getElementById("sessionView").style.display = "none";
             remotePeerId = null;
@@ -448,16 +436,21 @@
       }
     }
 
-    // Host Windows: envia frames automaticamente sem popup
     function iniciarEnvioTela() {
       pararEnvioTela();
+      if (!window.__TAURI__?.core?.invoke) {
+        toast("Erro: API nativa Tauri indisponível neste dispositivo.");
+        return;
+      }
       streamTimer = setInterval(async () => {
-        if (!remotePeerId || !window.__TAURI__?.core) return;
+        if (!remotePeerId) return;
         try {
           const [b64, w, h] = await window.__TAURI__.core.invoke("capture_screen_frame");
           enviarWs({ type: "screen_frame", to: remotePeerId, from: MY_ID, data: b64, w, h });
-        } catch {}
-      }, 180); // ~5-6 FPS estáveis no WebSocket gratuito
+        } catch (err) {
+          console.error("capture_screen_frame erro:", err);
+        }
+      }, 180);
     }
 
     function pararEnvioTela() {
@@ -491,7 +484,6 @@
       remotePeerId = null;
     }
 
-    // Envio de controle remoto (mouse, clique, duplo clique, scroll, teclado)
     function calcCoords(e) {
       const r = canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(remoteOrigW, Math.round(((e.clientX - r.left) / r.width) * remoteOrigW)));
