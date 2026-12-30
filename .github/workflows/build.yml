@@ -38,14 +38,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v1.0.1
-          releaseName: "GOGUENVIEWER v1.0.1"
-          releaseBody: "v1.0.1: Captura nativa automatica (padrao AnyDesk) e controle remoto completo (mouse, scroll e teclado)."
+          tagName: v1.0.2
+          releaseName: "GOGUENVIEWER v1.0.2"
+          releaseBody: "v1.0.2: Atualização automática unificada (Windows + Android)."
           releaseDraft: false
           prerelease: false
 
   build-android:
     if: github.event_name == 'push' || inputs.alvo == 'android' || inputs.alvo == 'ambos'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,3 +83,14 @@ jobs:
         with:
           name: GOGUENVIEWER-Android-APK
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+
+      - name: Publicar APK na Release v1.0.2
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.2
+          name: "GOGUENVIEWER v1.0.2"
+          files: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
