@@ -5,9 +5,20 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      alvo:
+        description: "O que você quer compilar?"
+        required: true
+        type: choice
+        options:
+          - android
+          - windows
+          - ambos
+        default: android
 
 jobs:
   build-windows:
+    if: github.event_name == 'push' || inputs.alvo == 'windows' || inputs.alvo == 'ambos'
     permissions:
       contents: write
     runs-on: windows-latest
@@ -34,6 +45,7 @@ jobs:
           prerelease: false
 
   build-android:
+    if: github.event_name == 'push' || inputs.alvo == 'android' || inputs.alvo == 'ambos'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,12 +61,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Instalar Rust (alvos Android)
+      - name: Instalar Rust (alvo Android ARM64)
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          targets: aarch64-linux-android
 
-      - name: Instalar Tauri CLI e gerar APK
+      - name: Instalar Tauri CLI e gerar APK Release
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
@@ -62,7 +74,7 @@ jobs:
           echo "Usando NDK_HOME=$NDK_HOME"
           npm install -g @tauri-apps/cli
           tauri android init --ci
-          tauri android build --debug
+          tauri android build --release --target aarch64
 
       - name: Salvar APK nos Artifacts
         uses: actions/upload-artifact@v4
