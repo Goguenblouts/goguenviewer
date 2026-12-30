@@ -74,7 +74,7 @@ jobs:
           echo "Usando NDK_HOME=$NDK_HOME"
           npm install -g @tauri-apps/cli
           tauri android init --ci
-          tauri android build --release --target aarch64
+          tauri android build --apk --target aarch64
 
       - name: Salvar APK nos Artifacts
         uses: actions/upload-artifact@v4
