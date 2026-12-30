@@ -38,9 +38,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v1.0.2
-          releaseName: "GOGUENVIEWER v1.0.2"
-          releaseBody: "v1.0.2: Atualização automática unificada (Windows + Android)."
+          tagName: v1.0.3
+          releaseName: "GOGUENVIEWER v1.0.3"
+          releaseBody: "v1.0.3: Multiplos monitores, tela cheia, qualidade/FPS ajustaveis e publicacao unificada (Windows + Android)."
           releaseDraft: false
           prerelease: false
 
@@ -84,11 +84,11 @@ jobs:
           name: GOGUENVIEWER-Android-APK
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
 
-      - name: Publicar APK na Release v1.0.2
+      - name: Publicar APK na Release v1.0.3
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.2
-          name: "GOGUENVIEWER v1.0.2"
+          tag_name: v1.0.3
+          name: "GOGUENVIEWER v1.0.3"
           files: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           draft: false
           prerelease: false
