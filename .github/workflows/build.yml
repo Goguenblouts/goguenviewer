@@ -49,15 +49,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Instalar Rust (alvos Android)
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
 
       - name: Instalar Tauri CLI e gerar APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          NDK_HOME: /usr/local/lib/android/sdk/ndk/27.0.12077973
         run: |
           npm install -g @tauri-apps/cli
           tauri android init --ci || true
