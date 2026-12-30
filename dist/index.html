@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GOGUENVIEWER</title>
   <style>
     :root {
@@ -20,88 +20,610 @@
       --danger: #dc2626;
       --shadow: 0 8px 24px rgba(74, 18, 122, 0.08);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+    }
+
     .sidebar {
-      width: 240px; flex-shrink: 0; background: var(--surface);
-      border-right: 1px solid var(--border); padding: 20px 14px;
-      display: flex; flex-direction: column; gap: 20px; height: 100vh; position: sticky; top: 0;
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--primary-dark); letter-spacing: 0.4px; padding: 0 8px; }
-    .brand-dot { width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(135deg, var(--primary), #a855f7); flex-shrink: 0; }
-    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--primary-dark);
+      letter-spacing: 0.4px;
+      padding: 0 8px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
     .nav-item {
-      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-      background: transparent; border: none; padding: 11px 12px; border-radius: 10px;
-      font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .nav-item:hover { background: var(--surface-soft); color: var(--primary-dark); }
-    .nav-item.active { background: var(--surface-soft); color: var(--primary); font-weight: 700; }
-    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--offline); background: #f1f5f9; padding: 6px 10px; border-radius: 999px; width: fit-content; }
-    .status-pill.online { color: var(--online); background: #ecfdf5; }
-    .status-pill::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
-    .device-mini { font-size: 12px; color: var(--muted); padding: 0 4px; }
-    .device-mini strong { color: var(--primary-dark); display: block; font-size: 13px; }
-    .main-area { flex: 1; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+
+    .nav-item:hover {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+    }
+
+    .nav-item.active {
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--offline);
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .status-pill.online {
+      color: var(--online);
+      background: #ecfdf5;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: currentColor;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .device-mini {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .device-mini strong {
+      color: var(--primary-dark);
+      display: block;
+      font-size: 13px;
+    }
+
+    .main-area,
+    .panel,
+    .hero-grid,
+    .card,
+    .device-card,
+    .recent-grid {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .update-banner {
-      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      background: #fef3c7; border: 1px solid #f59e0b; color: #78350f;
-      padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
     }
-    .update-banner.show { display: flex; }
-    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .page-title { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    .hero-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; margin-bottom: 24px; }
-    .card { border: 1px solid var(--border); border-radius: 14px; padding: 20px; background: #fff; margin-bottom: 14px; }
-    .card.highlight { background: linear-gradient(180deg, #faf7ff 0%, #f1e9fc 100%); border-color: #d9c6f5; }
-    .label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary); margin-bottom: 8px; }
-    .id-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 8px; flex-wrap: wrap; }
-    .id-number { font-size: 30px; font-weight: 800; color: var(--primary-dark); letter-spacing: 1px; }
-    .btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; white-space: nowrap; text-decoration: none; display: inline-block; }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
-    .btn-outline:hover { background: var(--surface-soft); }
-    .btn-danger { background: var(--danger); color: #fff; border: none; }
-    .btn-danger-outline { background: #fff; color: var(--danger); border: 1.5px solid #fecaca; border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
-    .connect-row { display: flex; gap: 10px; margin-top: 10px; }
-    .input { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text); outline: none; background: #fff; }
-    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.12); }
-    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    .section-title { font-size: 15px; font-weight: 700; color: var(--primary-dark); }
-    .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-    .device-card { border: 1px solid var(--border); border-radius: 12px; padding: 15px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
-    .device-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .device-name { font-weight: 700; font-size: 14px; }
-    .device-id { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; border: 1px dashed var(--border); border-radius: 12px; grid-column: 1 / -1; }
-    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field-group label { font-size: 12px; font-weight: 700; color: var(--primary-dark); }
-    #sessionView { display: none; position: fixed; inset: 0; background: #140f1d; flex-direction: column; z-index: 50; }
-    .session-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .session-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; position: relative; }
-    #remoteVideo { width: 100%; height: 100%; max-width: 1280px; max-height: 720px; object-fit: contain; background: #000; border-radius: 10px; border: 2px solid var(--primary); }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--primary-dark); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 100; }
-    .toast.show { opacity: 1; transform: translateY(-4px); }
+
+    .update-banner.show {
+      display: flex;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .mobile-status {
+      display: none;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+
+    .card.highlight {
+      background: linear-gradient(180deg, #faf7ff 0%, #f1e9fc 100%);
+      border-color: #d9c6f5;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .id-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 8px;
+      flex-wrap: wrap;
+    }
+
+    .id-number {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 1px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .connect-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.12);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .device-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .device-name,
+    .device-id,
+    #updateText {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .device-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .device-id {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      grid-column: 1 / -1;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    #sessionView {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #140f1d;
+      flex-direction: column;
+      z-index: 50;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .session-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      min-height: 0;
+    }
+
+    #remoteVideo {
+      width: 100%;
+      height: 100%;
+      max-width: 1280px;
+      max-height: 720px;
+      object-fit: contain;
+      background: #000;
+      border-radius: 10px;
+      border: 2px solid var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: 20px;
+      max-width: 340px;
+      margin-left: auto;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 100;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+
+    /* Responsividade blindada para celular */
     @media (max-width: 920px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); padding: 12px 16px; }
-      .nav-list { flex-direction: row; overflow-x: auto; }
-      .nav-item { width: auto; white-space: nowrap; }
-      .sidebar-footer { display: none; }
-      .hero-grid { grid-template-columns: 1fr; }
-      .connect-row { flex-direction: column; }
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .mobile-status {
+        display: inline-flex;
+      }
+
+      .main-area {
+        padding: 14px 12px;
+        gap: 12px;
+      }
+
+      .panel {
+        padding: 14px;
+        border-radius: 12px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .id-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .id-number {
+        font-size: 24px;
+        letter-spacing: 0.5px;
+      }
+
+      .connect-row {
+        flex-direction: column;
+      }
+
+      .connect-row .input,
+      .connect-row .btn,
+      .card .btn-outline,
+      .card .btn,
+      .page-header .btn-outline,
+      .update-banner .btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .recent-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header {
+        gap: 8px;
+      }
+
+      .update-banner {
+        padding: 10px 12px;
+      }
+
+      .session-bar {
+        padding: 8px 10px;
+      }
+
+      .session-bar > div:last-child {
+        width: 100%;
+        display: flex;
+        gap: 6px;
+      }
+
+      .session-bar button {
+        flex: 1;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
     }
   </style>
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <span>GOGUENVIEWER</span>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div class="brand" style="padding:0;">
+        <div class="brand-dot"></div>
+        <span>GOGUENVIEWER</span>
+      </div>
+      <div class="status-pill mobile-status" id="serverStatusMobile">Conectando...</div>
     </div>
     <nav class="nav-list">
       <button class="nav-item active" data-tab="inicio" data-title="Início">Início</button>
@@ -109,7 +631,7 @@
       <button class="nav-item" data-tab="configuracoes" data-title="Configurações">Configurações</button>
     </nav>
     <div class="sidebar-footer">
-      <div class="status-pill" id="serverStatus">Desconectado do servidor</div>
+      <div class="status-pill" id="serverStatus">Conectando...</div>
       <div class="device-mini">
         <strong id="sidebarAlias">Meu Dispositivo</strong>
         <span id="sidebarId">--</span>
@@ -150,7 +672,7 @@
               <button class="btn" onclick="solicitarConexao()">Conectar</button>
             </div>
             <div style="font-size: 12px; color: var(--muted); margin-top: 10px;">
-              Configure a URL do servidor WebSocket na aba <strong>Configurações</strong> para conectar pela internet.
+              Pronto para conexão direta via internet.
             </div>
           </div>
         </div>
@@ -172,16 +694,12 @@
       <div id="tab-configuracoes" class="tab-pane">
         <div class="section-header">
           <div class="section-title">Configurações do GOGUENVIEWER</div>
-          <button class="btn" onclick="salvarConfiguracoes()">Salvar e conectar</button>
+          <button class="btn" onclick="salvarConfiguracoes()">Salvar</button>
         </div>
         <div class="card">
           <div class="field-group">
             <label for="cfgAlias">Nome deste dispositivo</label>
             <input id="cfgAlias" class="input" type="text" placeholder="Ex.: PC Casa ou Meu Celular" />
-          </div>
-          <div class="field-group">
-            <label for="cfgServer">URL do servidor de sinalização (WebSocket)</label>
-            <input id="cfgServer" class="input" type="text" placeholder="wss://seu-servidor.onrender.com" />
           </div>
         </div>
 
@@ -206,7 +724,7 @@
         <span id="sessionTarget">Sessão ativa</span>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button class="btn-outline" onclick="compartilharMinhaTela()">Compartilhar minha tela</button>
+        <button class="btn-outline" onclick="compartilharMinhaTela()">Compartilhar tela</button>
         <button class="btn btn-danger" onclick="encerrarSessao()">Encerrar</button>
       </div>
     </div>
@@ -220,6 +738,8 @@
   <script>
     const APP_VERSION = "v1.0.0";
     const GITHUB_REPO = "Goguenblouts/goguenviewer";
+    const SERVER_URL = "wss://goguenviewer-server.onrender.com";
+
     const KEY_ID = "gv_device_id";
     const KEY_CFG = "gv_config";
     const KEY_HIST = "gv_history_real";
@@ -236,7 +756,7 @@
     }
 
     const MY_ID = obterMeuId();
-    let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || "null") || { alias: "Meu Dispositivo", serverUrl: "" };
+    let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || "null") || { alias: "Meu Dispositivo" };
     let historyList = JSON.parse(localStorage.getItem(KEY_HIST) || "[]");
     let ws = null, pc = null, dc = null, remotePeerId = null, localStream = null;
     const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
@@ -272,7 +792,6 @@
       document.getElementById("aliasBadge").textContent = cfg.alias;
       document.getElementById("sidebarAlias").textContent = cfg.alias;
       document.getElementById("cfgAlias").value = cfg.alias;
-      document.getElementById("cfgServer").value = cfg.serverUrl;
       renderRecentes();
       renderHistorico();
     }
@@ -328,25 +847,27 @@
     }
 
     function setServerStatus(online, text) {
-      const el = document.getElementById("serverStatus");
-      el.classList.toggle("online", online);
-      el.textContent = text;
+      ["serverStatus", "serverStatusMobile"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle("online", online);
+        el.textContent = text;
+      });
     }
 
     function conectarSignaling() {
-      if (!cfg.serverUrl) {
-        setServerStatus(false, "Sem servidor configurado");
-        return;
-      }
       try {
         if (ws) ws.close();
-        ws = new WebSocket(cfg.serverUrl);
+        ws = new WebSocket(SERVER_URL);
         ws.onopen = () => {
           ws.send(JSON.stringify({ type: "register", id: MY_ID }));
-          setServerStatus(true, "Online no servidor");
+          setServerStatus(true, "Online");
         };
-        ws.onclose = () => setServerStatus(false, "Desconectado do servidor");
-        ws.onerror = () => setServerStatus(false, "Erro ao conectar no servidor");
+        ws.onclose = () => {
+          setServerStatus(false, "Offline");
+          setTimeout(conectarSignaling, 5000);
+        };
+        ws.onerror = () => setServerStatus(false, "Offline");
         ws.onmessage = async (ev) => {
           const msg = JSON.parse(ev.data);
           if (msg.type === "offer") {
@@ -366,7 +887,7 @@
           }
         };
       } catch {
-        setServerStatus(false, "URL de servidor inválida");
+        setServerStatus(false, "Offline");
       }
     }
 
@@ -398,7 +919,7 @@
       const target = document.getElementById("remoteInput").value.trim().toUpperCase();
       if (!target) return toast("Digite um ID válido");
       if (!ws || ws.readyState !== WebSocket.OPEN) {
-        return toast("Configure e conecte ao servidor WebSocket primeiro");
+        return toast("Aguardando conexão com o servidor...");
       }
       remotePeerId = target;
       await iniciarPeerConnection(true);
@@ -449,13 +970,11 @@
 
     function salvarConfiguracoes() {
       cfg = {
-        alias: document.getElementById("cfgAlias").value.trim() || "Meu Dispositivo",
-        serverUrl: document.getElementById("cfgServer").value.trim()
+        alias: document.getElementById("cfgAlias").value.trim() || "Meu Dispositivo"
       };
       localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
       atualizarUI();
-      conectarSignaling();
-      toast("Configurações salvas");
+      toast("Nome salvo");
     }
 
     async function verificarAtualizacao(manual = false) {
