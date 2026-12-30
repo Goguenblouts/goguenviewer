@@ -74,8 +74,8 @@
     .btn-danger { background: var(--danger); color: #fff; border: none; }
     .btn-danger-outline { background: #fff; color: var(--danger); border: 1.5px solid #fecaca; border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .connect-row { display: flex; gap: 10px; margin-top: 10px; width: 100%; }
-    .input { flex: 1; min-width: 0; width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text); outline: none; background: #fff; }
-    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.12); }
+    .input, .select { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text); outline: none; background: #fff; }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.12); }
     .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .section-title { font-size: 15px; font-weight: 700; color: var(--primary-dark); }
     .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
@@ -85,13 +85,15 @@
     .device-name { font-weight: 700; font-size: 14px; }
     .device-id { font-size: 12px; color: var(--muted); font-weight: 600; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; border: 1px dashed var(--border); border-radius: 12px; grid-column: 1 / -1; }
-    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .field-group label { font-size: 12px; font-weight: 700; color: var(--primary-dark); }
 
-    #sessionView { display: none; position: fixed; inset: 0; background: #140f1d; flex-direction: column; z-index: 50; width: 100vw; height: 100vh; }
+    #sessionView { display: none; position: fixed; inset: 0; background: #0d0a14; flex-direction: column; z-index: 50; width: 100vw; height: 100vh; }
     .session-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .session-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; position: relative; min-height: 0; overflow: hidden; }
-    #remoteCanvas { max-width: 100%; max-height: 100%; width: auto; height: auto; background: #000; border-radius: 8px; border: 2px solid var(--primary); touch-action: none; cursor: crosshair; }
+    .session-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .session-select { padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--primary-dark); background: #fff; outline: none; }
+    .session-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 4px; position: relative; min-height: 0; overflow: hidden; background: #000; }
+    #remoteCanvas { max-width: 100%; max-height: 100%; width: auto; height: auto; background: #000; touch-action: none; cursor: crosshair; }
 
     .toast { position: fixed; bottom: 20px; right: 20px; left: 20px; max-width: 340px; margin-left: auto; background: var(--primary-dark); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 100; text-align: center; }
     .toast.show { opacity: 1; transform: translateY(-4px); }
@@ -137,7 +139,7 @@
       <div class="device-mini">
         <strong id="sidebarAlias">Meu Dispositivo</strong>
         <span id="sidebarId">--</span>
-        <span style="display:block; margin-top:4px; font-size:11px;" id="sidebarVersion">v1.0.2</span>
+        <span style="display:block; margin-top:4px; font-size:11px;" id="sidebarVersion">v1.0.3</span>
       </div>
     </div>
   </aside>
@@ -174,7 +176,7 @@
               <button class="btn" onclick="solicitarConexao()">Conectar</button>
             </div>
             <div style="font-size: 12px; color: var(--muted); margin-top: 10px;">
-              Conexão direta padrão AnyDesk (tela automática + controle total).
+              Múltiplos monitores, tela cheia e controle total.
             </div>
           </div>
         </div>
@@ -203,13 +205,21 @@
             <label for="cfgAlias">Nome deste dispositivo</label>
             <input id="cfgAlias" class="input" type="text" placeholder="Ex.: PC Casa ou Meu Celular" />
           </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="cfgQuality">Qualidade padrão da transmissão</label>
+            <select id="cfgQuality" class="select">
+              <option value="85">Alta (1600px, JPEG 85)</option>
+              <option value="75">Equilibrada (1280px, JPEG 75)</option>
+              <option value="55">Rápida (960px, JPEG 55)</option>
+            </select>
+          </div>
         </div>
 
         <div class="card">
           <div class="label">Atualizações</div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
             <div style="font-size:13px; color:var(--muted);">
-              Versão instalada: <strong style="color:var(--primary-dark);" id="currentVersionLabel">v1.0.2</strong>
+              Versão instalada: <strong style="color:var(--primary-dark);" id="currentVersionLabel">v1.0.3</strong>
               <span id="updateStatusText" style="display:block; margin-top:4px;">Pronto para verificar novas versões no GitHub.</span>
             </div>
             <button class="btn-outline" onclick="verificarAtualizacao(true)">Verificar atualizações</button>
@@ -225,7 +235,16 @@
         <div class="brand-dot"></div>
         <span id="sessionTarget">Sessão ativa</span>
       </div>
-      <div style="display: flex; gap: 8px; align-items: center;">
+      <div class="session-controls">
+        <select id="monitorSelect" class="session-select" style="display:none;" onchange="trocarMonitor()">
+          <option value="0">Monitor 1</option>
+        </select>
+        <select id="qualitySelect" class="session-select" onchange="trocarQualidade()">
+          <option value="85">Alta</option>
+          <option value="75">Média</option>
+          <option value="55">Rápida</option>
+        </select>
+        <button class="btn-outline" onclick="toggleTelaCheia()">Tela cheia</button>
         <span style="font-size:11px; color:var(--muted);" id="sessionStatusText">Aguardando tela...</span>
         <button class="btn btn-danger" onclick="encerrarSessao()">Encerrar</button>
       </div>
@@ -238,7 +257,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const APP_VERSION = "v1.0.2";
+    const APP_VERSION = "v1.0.3";
     const GITHUB_REPO = "Goguenblouts/goguenviewer";
     const SERVER_URL = "wss://goguenviewer-server.onrender.com";
 
@@ -258,28 +277,46 @@
     }
 
     const MY_ID = obterMeuId();
-    let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || "null") || { alias: "Meu Dispositivo" };
+    let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || "null") || { alias: "Meu Dispositivo", quality: 85 };
     let historyList = JSON.parse(localStorage.getItem(KEY_HIST) || "[]");
     let ws = null;
     let remotePeerId = null;
-    let streamTimer = null;
+    let streamRunning = false;
+    let isCapturing = false;
+    let hostMonitorIndex = 0;
+    let hostQuality = Number(cfg.quality || 85);
     let remoteOrigW = 1920;
     let remoteOrigH = 1080;
 
     const canvas = document.getElementById("remoteCanvas");
     const ctx = canvas.getContext("2d");
 
+    function qualidadeParaLargura(q) {
+      if (q >= 85) return 1600;
+      if (q >= 70) return 1280;
+      return 960;
+    }
+
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 3200);
+      el._t = setTimeout(() => el.classList.remove("show"), 3000);
     }
 
     function copiarMeuId() {
       navigator.clipboard?.writeText(MY_ID);
       toast("ID copiado: " + MY_ID);
+    }
+
+    function toggleTelaCheia() {
+      const view = document.getElementById("sessionView");
+      if (!document.fullscreenElement) {
+        view.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
     }
 
     document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -300,6 +337,8 @@
       document.getElementById("aliasBadge").textContent = cfg.alias;
       document.getElementById("sidebarAlias").textContent = cfg.alias;
       document.getElementById("cfgAlias").value = cfg.alias;
+      document.getElementById("cfgQuality").value = String(cfg.quality || 85);
+      document.getElementById("qualitySelect").value = String(cfg.quality || 85);
       renderRecentes();
       renderHistorico();
     }
@@ -393,16 +432,37 @@
               return;
             }
             remotePeerId = msg.from;
-            enviarWs({ type: "connect_accept", to: remotePeerId, from: MY_ID });
+            hostMonitorIndex = 0;
+            let monitors = [];
+            try {
+              if (window.__TAURI__?.core?.invoke) {
+                monitors = await window.__TAURI__.core.invoke("list_monitors");
+              }
+            } catch {}
+            enviarWs({ type: "connect_accept", to: remotePeerId, from: MY_ID, monitors });
             toast(`Sessão iniciada com ${remotePeerId}`);
             iniciarEnvioTela();
           } else if (msg.type === "connect_accept") {
             remotePeerId = msg.from;
+            const sel = document.getElementById("monitorSelect");
+            if (Array.isArray(msg.monitors) && msg.monitors.length > 0) {
+              sel.innerHTML = msg.monitors.map((m, i) =>
+                `<option value="${m.index}">Tela ${i + 1} (${m.width}x${m.height})</option>`
+              ).join("");
+              sel.style.display = "inline-block";
+            } else {
+              sel.style.display = "none";
+            }
+            enviarWs({ type: "set_quality", to: remotePeerId, from: MY_ID, quality: Number(document.getElementById("qualitySelect").value) });
             document.getElementById("sessionStatusText").textContent = "Conectado";
             toast("Conectado! Carregando tela...");
           } else if (msg.type === "connect_reject") {
             encerrarSessao();
             toast("O dispositivo remoto recusou a conexão.");
+          } else if (msg.type === "set_monitor" && typeof msg.index === "number") {
+            hostMonitorIndex = msg.index;
+          } else if (msg.type === "set_quality" && typeof msg.quality === "number") {
+            hostQuality = msg.quality;
           } else if (msg.type === "screen_frame" && msg.data) {
             remoteOrigW = msg.w || 1920;
             remoteOrigH = msg.h || 1080;
@@ -436,27 +496,54 @@
       }
     }
 
+    async function loopCaptura() {
+      if (!streamRunning || !remotePeerId) return;
+      if (!isCapturing) {
+        isCapturing = true;
+        try {
+          const [b64, w, h] = await window.__TAURI__.core.invoke("capture_screen_frame", {
+            monitorIndex: hostMonitorIndex,
+            quality: hostQuality,
+            maxWidth: qualidadeParaLargura(hostQuality)
+          });
+          enviarWs({ type: "screen_frame", to: remotePeerId, from: MY_ID, data: b64, w, h });
+        } catch (err) {
+          console.error("capture_screen_frame erro:", err);
+        } finally {
+          isCapturing = false;
+        }
+      }
+      if (streamRunning) setTimeout(loopCaptura, 80);
+    }
+
     function iniciarEnvioTela() {
       pararEnvioTela();
       if (!window.__TAURI__?.core?.invoke) {
         toast("Erro: API nativa Tauri indisponível neste dispositivo.");
         return;
       }
-      streamTimer = setInterval(async () => {
-        if (!remotePeerId) return;
-        try {
-          const [b64, w, h] = await window.__TAURI__.core.invoke("capture_screen_frame");
-          enviarWs({ type: "screen_frame", to: remotePeerId, from: MY_ID, data: b64, w, h });
-        } catch (err) {
-          console.error("capture_screen_frame erro:", err);
-        }
-      }, 180);
+      streamRunning = true;
+      loopCaptura();
     }
 
     function pararEnvioTela() {
-      if (streamTimer) {
-        clearInterval(streamTimer);
-        streamTimer = null;
+      streamRunning = false;
+      isCapturing = false;
+    }
+
+    function trocarMonitor() {
+      if (!remotePeerId) return;
+      const idx = Number(document.getElementById("monitorSelect").value || 0);
+      enviarWs({ type: "set_monitor", to: remotePeerId, from: MY_ID, index: idx });
+      toast(`Trocando para Tela ${idx + 1}...`);
+    }
+
+    function trocarQualidade() {
+      const q = Number(document.getElementById("qualitySelect").value || 85);
+      cfg.quality = q;
+      localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
+      if (remotePeerId) {
+        enviarWs({ type: "set_quality", to: remotePeerId, from: MY_ID, quality: q });
       }
     }
 
@@ -470,6 +557,7 @@
       registrarHistorico(target);
       document.getElementById("sessionTarget").textContent = `Conectado a ${target}`;
       document.getElementById("sessionStatusText").textContent = "Aguardando aceite...";
+      document.getElementById("monitorSelect").style.display = "none";
       document.getElementById("sessionView").style.display = "flex";
       enviarWs({ type: "connect_request", to: target, from: MY_ID });
     }
@@ -479,6 +567,7 @@
         enviarWs({ type: "session_end", to: remotePeerId, from: MY_ID });
       }
       pararEnvioTela();
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       document.getElementById("sessionView").style.display = "none";
       remotePeerId = null;
@@ -499,7 +588,7 @@
     let lastMove = 0;
     canvas.addEventListener("pointermove", (e) => {
       const now = Date.now();
-      if (now - lastMove < 40) return;
+      if (now - lastMove < 35) return;
       lastMove = now;
       const { x, y } = calcCoords(e);
       sendInput({ kind: "move", x, y });
@@ -531,10 +620,14 @@
     });
 
     function salvarConfiguracoes() {
-      cfg = { alias: document.getElementById("cfgAlias").value.trim() || "Meu Dispositivo" };
+      cfg = {
+        alias: document.getElementById("cfgAlias").value.trim() || "Meu Dispositivo",
+        quality: Number(document.getElementById("cfgQuality").value || 85)
+      };
+      hostQuality = cfg.quality;
       localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
       atualizarUI();
-      toast("Nome salvo");
+      toast("Configurações salvas");
     }
 
     async function verificarAtualizacao(manual = false) {
