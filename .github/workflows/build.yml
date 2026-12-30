@@ -14,7 +14,7 @@ on:
           - android
           - windows
           - ambos
-        default: android
+        default: ambos
 
 jobs:
   build-windows:
@@ -38,9 +38,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v1.0.0
-          releaseName: "GOGUENVIEWER v1.0.0"
-          releaseBody: "Instaladores Windows e Android gerados automaticamente."
+          tagName: v1.0.1
+          releaseName: "GOGUENVIEWER v1.0.1"
+          releaseBody: "v1.0.1: Captura nativa automatica (padrao AnyDesk) e controle remoto completo (mouse, scroll e teclado)."
           releaseDraft: false
           prerelease: false
 
@@ -66,7 +66,7 @@ jobs:
         with:
           targets: aarch64-linux-android
 
-      - name: Instalar Tauri CLI e gerar APK Release
+      - name: Instalar Tauri CLI e gerar APK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
@@ -75,7 +75,6 @@ jobs:
           npm install -g @tauri-apps/cli
           tauri android init --ci
           tauri android build --debug --apk --target aarch64
-
 
       - name: Salvar APK nos Artifacts
         uses: actions/upload-artifact@v4
